@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fingerprint Spoof Detection System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  
+</head>
+<body>
+ 
+  <!-- Animated background grid -->
+  <div class="bg-grid"></div>
+  <div class="scanline"></div>
+ 
+  <div class="container">
+ 
+    <!-- Header -->
+    <header class="header">
+      <div class="header-badge">BIOMETRIC SECURITY</div>
+      <h1 class="title">
+        <span class="title-icon">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 4C13 4 4 13 4 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M24 4C35 4 44 13 44 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M24 44C13 44 4 35 4 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M24 44C35 44 44 35 44 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M24 12C17.4 12 12 17.4 12 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M24 12C30.6 12 36 17.4 36 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M24 36C17.4 36 12 30.6 12 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M24 36C30.6 36 36 30.6 36 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="24" cy="24" r="3" fill="currentColor"/>
+            <path d="M24 20V24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        Fingerprint Spoof Detection System
+      </h1>
+      <p class="subtitle">
+        AI-powered fingerprint liveness detection · Real-time spoof analysis
+      </p>
+      <div class="header-line"></div>
+    </header>
+ 
+    <!-- Main Card -->
+    <main class="card">
+ 
+      <!-- Upload Section -->
+      <section class="upload-section">
+        <div class="section-label">
+          <span class="label-dot"></span>
+          STEP 01 — SAMPLE INPUT
+        </div>
+ 
+        <label class="drop-zone" id="dropZone">
+          <input type="file" id="fileInput" accept="image/*" hidden />
+ 
+          <div class="drop-zone__idle" id="idleState">
+            <div class="drop-icon">
+              <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="8" y="8" width="48" height="48" rx="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <path d="M32 20V40M22 30L32 20L42 30" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <p class="drop-primary">Drop fingerprint image here</p>
+            <p class="drop-secondary">or click to browse — PNG, JPG, BMP supported</p>
+          </div>
+ 
+          <div class="drop-zone__preview hidden" id="previewState">
+            <img id="previewImg" src="" alt="Fingerprint preview" />
+            <div class="preview-overlay">
+              <span>Click to replace</span>
+            </div>
+            <div class="scan-bar"></div>
+          </div>
+        </label>
+ 
+        <div class="file-meta hidden" id="fileMeta">
+          <span id="fileName">—</span>
+          <span id="fileSize">—</span>
+        </div>
+      </section>
+ 
+      <!-- Divider -->
+      <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 5V19M5 12L12 19L19 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="divider-line"></div>
+      </div>
+ 
+      <!-- Action Section -->
+      <section class="action-section">
+        <div class="section-label">
+          <span class="label-dot"></span>
+          STEP 02 — ANALYSIS
+        </div>
+ 
+        <button class="btn-analyze" id="analyzeBtn" disabled>
+          <span class="btn-glow"></span>
+          <span class="btn-content">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M8 11H14M11 8V14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Check Fingerprint
+          </span>
+          <div class="btn-loading hidden" id="btnLoading">
+            <div class="spinner"></div>
+            <span>Analyzing…</span>
+          </div>
+        </button>
+      </section>
+ 
+      <!-- Result Section -->
+      <section class="result-section hidden" id="resultSection">
+        <div class="divider">
+          <div class="divider-line"></div>
+          <div class="divider-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="divider-line"></div>
+        </div>
+ 
+        <div class="section-label">
+          <span class="label-dot"></span>
+          STEP 03 — VERDICT
+        </div>
+ 
+        <div class="result-card" id="resultCard">
+          <div class="result-icon" id="resultIcon"></div>
+          <div class="result-label" id="resultLabel">—</div>
+          <div class="result-confidence" id="resultConfidence"></div>
+          <div class="result-detail" id="resultDetail"></div>
+        </div>
+      </section>
+ 
+    </main>
+ 
+    <!-- Footer -->
+    <footer class="footer">
+      <span>FSDS v2.4.1</span>
+      <span class="footer-sep">·</span>
+      <span>ISO/IEC 30107-3 Compliant</span>
+      <span class="footer-sep">·</span>
+      <span id="footerTime"></span>
+    </footer>
+ 
+  </div>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  
+</body>
+</html>
+ 
