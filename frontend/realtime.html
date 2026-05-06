@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Real-Time Detection</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="bg-grid"></div>
+<div class="scanline"></div>
+
+<div class="container">
+
+  <header class="header">
+    <div class="header-badge">BIOMETRIC SECURITY</div>
+
+    <h1 class="title">📷 Live Fingerprint Scanner</h1>
+
+    <p class="subtitle">
+      Real-time AI spoof detection
+    </p>
+
+    <div class="header-line"></div>
+  </header>
+
+
+  <main class="card">
+
+    <section class="upload-section">
+
+      <div class="section-label">
+        <span class="label-dot"></span>
+        LIVE CAMERA
+      </div>
+
+      <div class="drop-zone">
+        <video id="video" autoplay playsinline></video>
+        <div class="scan-bar"></div>
+      </div>
+
+      <p style="text-align:center; font-size:0.7rem;">
+        Place finger close to camera
+      </p>
+
+    </section>
+
+
+    <section class="result-section" id="resultSection">
+
+      <div class="section-label">
+        <span class="label-dot"></span>
+        RESULT
+      </div>
+
+      <div class="result-card" id="resultCard">
+        <div id="resultIcon"></div>
+        <div id="resultLabel">Waiting...</div>
+        <div id="resultConfidence"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+
+</body>
+</html>
