@@ -1,0 +1,111 @@
+<!-- dashboard.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Dashboard | Fingerprint Spoof Detection</title>
+
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+  <!-- Background -->
+  <div class="bg-grid"></div>
+  <div class="scanline"></div>
+
+  <div class="container dashboard-container">
+
+    <!-- HEADER -->
+    <header class="header">
+
+      <div class="header-badge">
+        BIOMETRIC SECURITY
+      </div>
+
+      <h1 class="title">
+        <span class="title-icon">◎</span>
+        Fingerprint Spoof Detection System
+      </h1>
+
+      <p class="subtitle">
+        AI-powered biometric verification · Secure access dashboard
+      </p>
+
+      <div class="header-line"></div>
+
+    </header>
+
+
+    <!-- DASHBOARD CARD -->
+    <main class="card dashboard-card">
+
+      <div class="section-label">
+        <span class="label-dot"></span>
+        SELECT DETECTION MODE
+      </div>
+
+      <div class="dashboard-grid">
+
+        <!-- Upload Image Card -->
+        <a href="/upload" class="dashboard-option">
+
+          <div class="dashboard-icon">
+            🖼
+          </div>
+
+          <h2>Upload Fingerprint</h2>
+
+          <p>
+            Analyze an already existing fingerprint image
+            using the trained spoof detection model.
+          </p>
+
+          <div class="dashboard-btn">
+            OPEN ANALYZER →
+          </div>
+
+        </a>
+
+
+        <!-- Realtime Card -->
+        <a href="/realtime" class="dashboard-option">
+
+          <div class="dashboard-icon">
+            📷
+          </div>
+
+          <h2>Real-Time Detection</h2>
+
+          <p>
+            Scan fingerprints live using camera-based
+            biometric liveness verification.
+          </p>
+
+          <div class="dashboard-btn">
+            START CAMERA →
+          </div>
+
+        </a>
+
+      </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span>FSDS v3.0</span>
+      <span class="footer-sep">•</span>
+      <span>Secure Biometric Authentication</span>
+    </footer>
+
+  </div>
+
+</body>
+</html>

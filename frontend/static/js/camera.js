@@ -55,16 +55,29 @@ function capture() {
 
     canvas.toBlob(blob => {
 
+        // get username
+        const username =
+            document.getElementById("username").value;
+    
         const formData = new FormData();
+    
+        // send captured fingerprint
         formData.append("file", blob, "capture.png");
-
-        fetch("/predict", {
+    
+        // send username
+        formData.append("username", username);
+    
+        // call verify route
+        fetch("/verify", {
+    
             method: "POST",
+    
             body: formData
+    
         })
         .then(res => res.json())
         .then(data => showResult(data));
-
+    
     });
 }
 

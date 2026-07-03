@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <title>Register</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="bg-grid"></div>
+<div class="scanline"></div>
+
+<div class="container">
+
+    <div class="card">
+
+        <!-- HEADER -->
+
+        <div class="header">
+
+            <div class="header-badge">
+                BIOMETRIC SECURITY
+            </div>
+
+            <h1 class="title">
+                Register
+            </h1>
+
+            <p class="subtitle">
+                Multi-Factor Authentication Setup
+            </p>
+
+        </div>
+
+        {% if error %}
+            <p style="color:red; text-align:center;">
+                {{ error }}
+            </p>
+        {% endif %}
+
+        <!-- ================================================= -->
+        <!-- STEP 1 -->
+        <!-- ================================================= -->
+
+        <div id="step1">
+
+            <div class="section-label">
+                <span class="label-dot"></span>
+                STEP 01 — ACCOUNT DETAILS
+            </div>
+
+            <input type="text"
+                   name="username"
+                   id="username"
+                   placeholder="Username"
+                   required
+                   class="auth-input">
+                   <div id="usernameError" class="field-error"></div>       
+
+            <input type="email"
+                   name="email"
+                   id="email"
+                   placeholder="Email"
+                   required
+                   class="auth-input">
+                   <div id="emailError" class="field-error"></div>
+
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Password"
+                   required
+                   class="auth-input">
+                   <div id="passwordError" class="field-error"></div>
+
+            <div id="passwordStatus"
+                 class="password-status">
+               
+            </div>
+
+            <input type="password"
+                   id="confirm"
+                   name="confirm"
+                   placeholder="Confirm Password"
+                   required
+                   class="auth-input">
+                   <div id="confirmError" class="field-error"></div>
+
+            <p id="matchMessage"
+               class="invalid">
+            </p>
+
+            <button type="button"
+                    class="btn-analyze"
+                    onclick="goToStep2()">
+                NEXT →
+            </button>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- STEP 2 -->
+        <!-- ================================================= -->
+
+        <form method="POST" id="registerForm">
+
+            <div id="step2" style="display:none;">
+
+                <div class="section-label">
+                    <span class="label-dot"></span>
+                    STEP 02 — FINGERPRINT ENROLLMENT
+                </div>
+
+                <div class="camera-section">
+
+                    <div class="camera-wrapper">
+
+                        <video id="video"
+                               autoplay
+                               playsinline>
+                        </video>
+
+                        <!-- BLUR OVERLAY -->
+                        <div class="camera-overlay"></div>
+
+                        <!-- SCANNER -->
+                        <div class="focus-box">
+
+                            <div class="focus-corner top-left"></div>
+                            <div class="focus-corner top-right"></div>
+                            <div class="focus-corner bottom-left"></div>
+                            <div class="focus-corner bottom-right"></div>
+
+                            <div class="scan-bar"></div>
+
+                            <div class="focus-text">
+                                PLACE FINGER HERE
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <p class="camera-helper">
+                        Place finger close to camera
+                    </p>
+
+                    <button type="button"
+                            class="capture-btn"
+                            onclick="captureFingerprint()">
+                        Capture Fingerprint
+                    </button>
+
+                    <canvas id="canvas"
+                            width="300"
+                            height="300"
+                            style="display:none;">
+                    </canvas>
+
+                    <input type="hidden"
+                           name="fingerprint_data"
+                           id="fingerprint_data">
+
+                </div>
+
+                <div id="captureStatus"
+                     class="password-status invalid">
+                     Fingerprint not captured
+                </div>
+
+                <!-- Hidden Inputs -->
+
+                <input type="hidden"
+                       name="username"
+                       id="finalUsername">
+
+                <input type="hidden"
+                       name="email"
+                       id="finalEmail">
+
+                <input type="hidden"
+                       name="password"
+                       id="finalPassword">
+
+                <input type="hidden"
+                       name="confirm"
+                       id="finalConfirm">
+
+                <button type="submit"
+                        class="btn-analyze">
+                    COMPLETE REGISTRATION
+                </button>
+
+            </div>
+
+        </form>
+
+        <p style="text-align:center; margin-top:20px;">
+
+            Already have account?
+
+            <a href="/login"
+               style="color:cyan;">
+               Login
+            </a>
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- PASSWORD VALIDATION -->
+<!-- ================================================= -->
+
+<script>
+
+const password = document.getElementById("password");
+
+const confirmPassword = document.getElementById("confirm");
+
+const passwordStatus = document.getElementById("passwordStatus");
+
+const matchMessage = document.getElementById("matchMessage");
+
+
+password.addEventListener("input", () => {
+
+    const value = password.value;
+
+    if(value.length < 8){
+
+        showInvalid("Minimum 8 characters required");
+        return;
+    }
+
+    if(!/[A-Z]/.test(value)){
+
+        showInvalid("Add one uppercase letter");
+        return;
+    }
+
+    if(!/[a-z]/.test(value)){
+
+        showInvalid("Add one lowercase letter");
+        return;
+    }
+
+    if(!/[0-9]/.test(value)){
+
+        showInvalid("Add one number");
+        return;
+    }
+
+    if(!/[!@#$%^&*(),.?\":{}|<>]/.test(value)){
+
+        showInvalid("Add one special character");
+        return;
+    }
+
+    showValid("Strong password");
+
+});
+
+
+confirmPassword.addEventListener("input", () => {
+
+    if(confirmPassword.value === ""){
+
+        matchMessage.innerHTML = "";
+        return;
+    }
+
+    if(confirmPassword.value === password.value){
+
+        matchMessage.className = "valid";
+
+        matchMessage.innerHTML = "✓ Passwords match";
+
+    } else {
+
+        matchMessage.className = "invalid";
+
+        matchMessage.innerHTML = "Passwords do not match";
+    }
+
+});
+
+
+function showValid(message){
+
+    passwordStatus.className =
+        "password-status valid";
+
+    passwordStatus.innerHTML =
+        "✓ " + message;
+}
+
+
+function showInvalid(message){
+
+    passwordStatus.className =
+        "password-status invalid";
+
+    passwordStatus.innerHTML =
+        "✕ " + message;
+}
+
+
+/* STEP SWITCH */
+function goToStep2(){
+
+const username = document.getElementById("username");
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const confirm = document.getElementById("confirm");
+
+// error refs
+const usernameError =
+    document.getElementById("usernameError");
+
+const emailError =
+    document.getElementById("emailError");
+
+const passwordError =
+    document.getElementById("passwordError");
+
+const confirmError =
+    document.getElementById("confirmError");
+
+// RESET
+[username, email, password, confirm]
+.forEach(input => {
+
+    input.classList.remove("input-error");
+});
+
+[usernameError, emailError,
+ passwordError, confirmError]
+.forEach(err => {
+
+    err.classList.remove("show");
+
+    err.innerHTML = "";
+});
+
+// USERNAME
+
+if(username.value.trim() === ""){
+
+    username.classList.add("input-error");
+
+    usernameError.classList.add("show");
+
+    usernameError.innerHTML =
+        "* Username is required";
+
+    username.focus();
+
+    return;
+}
+
+// EMAIL
+
+if(email.value.trim() === ""){
+
+    email.classList.add("input-error");
+
+    emailError.classList.add("show");
+
+    emailError.innerHTML =
+        "* Email is required";
+
+    email.focus();
+
+    return;
+}
+
+// PASSWORD
+
+const pass = password.value;
+
+if(pass === ""){
+
+    password.classList.add("input-error");
+
+    passwordError.classList.add("show");
+
+    passwordError.innerHTML =
+        "* Password is required";
+
+    password.focus();
+
+    return;
+}
+
+if(
+    pass.length < 8 ||
+    !/[A-Z]/.test(pass) ||
+    !/[a-z]/.test(pass) ||
+    !/[0-9]/.test(pass) ||
+    !/[!@#$%^&*(),.?\":{}|<>]/.test(pass)
+){
+
+    password.classList.add("input-error");
+
+    passwordError.classList.add("show");
+
+    passwordError.innerHTML =
+        "* Password does not meet requirements";
+
+    password.focus();
+
+    return;
+}
+
+// CONFIRM
+
+if(confirm.value === ""){
+
+    confirm.classList.add("input-error");
+
+    confirmError.classList.add("show");
+
+    confirmError.innerHTML =
+        "* Confirm your password";
+
+    confirm.focus();
+
+    return;
+}
+
+if(confirm.value !== pass){
+
+    confirm.classList.add("input-error");
+
+    confirmError.classList.add("show");
+
+    confirmError.innerHTML =
+        "* Passwords do not match";
+
+    confirm.focus();
+
+    return;
+}
+
+// NEXT STEP
+
+document.getElementById("step1").style.display =
+    "none";
+
+document.getElementById("step2").style.display =
+    "block";
+
+document.getElementById("finalUsername").value =
+    username.value;
+
+document.getElementById("finalEmail").value =
+    email.value;
+
+document.getElementById("finalPassword").value =
+    password.value;
+
+document.getElementById("finalConfirm").value =
+    confirm.value;
+}
+const fields = [
+
+    {
+        input: "username",
+        error: "usernameError"
+    },
+
+    {
+        input: "email",
+        error: "emailError"
+    },
+
+    {
+        input: "password",
+        error: "passwordError"
+    },
+
+    {
+        input: "confirm",
+        error: "confirmError"
+    }
+
+];
+
+fields.forEach(field => {
+
+    const input =
+        document.getElementById(field.input);
+
+    const error =
+        document.getElementById(field.error);
+
+    input.addEventListener("input", () => {
+
+        // remove red style
+        input.classList.remove("input-error");
+
+        // hide error text
+        error.classList.remove("show");
+
+        error.innerHTML = "";
+
+    });
+
+});
+</script>
+
+<script src="{{ url_for('static', filename='js/register.js') }}"></script>
+
+</body>
+
+</html>

@@ -28,7 +28,16 @@
 
 
   <main class="card">
+<!-- USERNAME INPUT -->
+<div class="input-group">
 
+  <input
+      type="text"
+      id="username"
+      placeholder="Enter Username"
+  >
+
+</div>
     <section class="upload-section">
 
       <div class="section-label">
@@ -36,10 +45,30 @@
         LIVE CAMERA
       </div>
 
-      <div class="drop-zone">
+      <div class="camera-wrapper">
+
         <video id="video" autoplay playsinline></video>
-        <div class="scan-bar"></div>
-      </div>
+    
+        <!-- Dark Blur Overlay -->
+        <div class="camera-overlay"></div>
+    
+        <!-- Focus Area -->
+        <div class="focus-box">
+    
+            <div class="focus-corner top-left"></div>
+            <div class="focus-corner top-right"></div>
+            <div class="focus-corner bottom-left"></div>
+            <div class="focus-corner bottom-right"></div>
+    
+            <div class="scan-bar"></div>
+    
+            <div class="focus-text">
+                PLACE FINGER HERE
+            </div>
+    
+        </div>
+    
+    </div>
 
       <p style="text-align:center; font-size:0.7rem;">
         Place finger close to camera
@@ -66,8 +95,24 @@
   </main>
 
 </div>
+<script>
+  document.getElementById("registerForm")
+.addEventListener("submit", function(e){
 
+    const fingerprint =
+        document.getElementById("fingerprint_data").value;
+
+    if(fingerprint === ""){
+
+        e.preventDefault();
+
+        alert("Capture a REAL fingerprint first");
+    }
+
+});
+</script>
 <script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+
 
 </body>
 </html>

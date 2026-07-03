@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <title>Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="bg-grid"></div>
+<div class="scanline"></div>
+
+<div class="container">
+
+    <div class="card">
+
+        <!-- HEADER -->
+        <div class="header">
+
+            <div class="header-badge">
+                BIOMETRIC SECURITY
+            </div>
+
+            <h1 class="title">
+                Login Authentication
+            </h1>
+
+            <p class="subtitle">
+                Multi-Factor Fingerprint Verification
+            </p>
+
+        </div>
+
+        {% if error %}
+            <div class="field-warning">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <!-- FORM -->
+        <form method="POST" id="loginForm">
+
+            <!-- USERNAME -->
+            <div class="input-wrapper">
+
+                <input
+                    type="text"
+                    name="username"
+                    id="username"
+                    placeholder="Username"
+                    class="auth-input"
+                >
+
+                <small
+                    class="field-warning hidden"
+                    id="userWarning"
+                >
+                    * Enter username
+                </small>
+
+            </div>
+
+
+            <!-- PASSWORD -->
+            <div class="input-wrapper">
+
+                <input
+                    type="password"
+                    name="password"
+                    id="password"
+                    placeholder="Password"
+                    class="auth-input"
+                >
+
+                <small
+                    class="field-warning hidden"
+                    id="passWarning"
+                >
+                    * Enter password
+                </small>
+
+            </div>
+
+
+            <!-- VERIFY BUTTON -->
+            <div class="fingerprint-container">
+
+                <button
+                    type="button"
+                    class="capture-btn"
+                    id="openScannerBtn"
+                    onclick="openScanner()"
+                >
+                    Verify Fingerprint
+                </button>
+
+
+                <!-- SCANNER -->
+                <div
+                    class="camera-section hidden"
+                    id="scannerSection"
+                >
+
+                    <div class="camera-box">
+
+                        <!-- VIDEO -->
+                        <video
+                            id="video"
+                            autoplay
+                            playsinline
+                        ></video>
+
+                        <!-- BLUR -->
+                        <div class="camera-overlay"></div>
+
+                        <!-- FOCUS -->
+                        <div class="focus-box">
+
+                            <div class="focus-corner top-left"></div>
+                            <div class="focus-corner top-right"></div>
+                            <div class="focus-corner bottom-left"></div>
+                            <div class="focus-corner bottom-right"></div>
+
+                            <div class="scan-bar"></div>
+
+                            <div class="focus-text">
+                                PLACE FINGER
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- STATUS -->
+                <div
+                    id="fingerStatus"
+                    class="password-status invalid"
+                >
+                    Fingerprint not verified
+                </div>
+
+            </div>
+
+
+            <!-- HIDDEN -->
+            <input
+                type="hidden"
+                id="fingerprintVerified"
+                value="false"
+            >
+
+
+            <!-- LOGIN -->
+            <button
+                type="submit"
+                class="btn-analyze"
+            >
+                LOGIN
+            </button>
+
+        </form>
+
+
+        <!-- REGISTER -->
+        <p style="text-align:center; margin-top:20px;">
+
+            Don't have account?
+
+            <a
+                href="/register"
+                style="color:cyan;"
+            >
+                Register
+            </a>
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const form = document.getElementById("loginForm");
+
+const username = document.getElementById("username");
+
+const password = document.getElementById("password");
+
+const userWarning = document.getElementById("userWarning");
+
+const passWarning = document.getElementById("passWarning");
+
+const fingerStatus = document.getElementById("fingerStatus");
+
+const verifiedField =
+    document.getElementById("fingerprintVerified");
+
+const video = document.getElementById("video");
+
+
+/* =========================
+   REMOVE WARNINGS
+========================= */
+
+username.addEventListener("input", () => {
+
+    if(username.value.trim() !== ""){
+
+        username.classList.remove("input-error");
+
+        userWarning.classList.add("hidden");
+    }
+});
+
+
+password.addEventListener("input", () => {
+
+    if(password.value.trim() !== ""){
+
+        password.classList.remove("input-error");
+
+        passWarning.classList.add("hidden");
+    }
+});
+
+
+/* =========================
+   OPEN SCANNER
+========================= */
+
+let cameraStarted = false;
+
+function openScanner(){
+
+    userWarning.classList.add("hidden");
+
+    username.classList.remove("input-error");
+
+
+    /* username required */
+
+    if(username.value.trim() === ""){
+
+        username.classList.add("input-error");
+
+        userWarning.innerHTML =
+            "* Enter username";
+
+        userWarning.classList.remove("hidden");
+
+        return;
+    }
+
+
+    /* show scanner */
+
+    document
+        .getElementById("scannerSection")
+        .classList.remove("hidden");
+
+
+    if(cameraStarted) return;
+
+
+    navigator.mediaDevices.getUserMedia({
+
+        video: {
+            width: 400,
+            height: 400
+        }
+
+    })
+    .then(stream => {
+
+        video.srcObject = stream;
+
+        cameraStarted = true;
+    })
+    .catch(() => {
+
+        fingerStatus.className =
+            "password-status invalid";
+
+        fingerStatus.innerHTML =
+            "✕ Camera access denied";
+    });
+    startAutoScan();
+
+}
+
+
+/* =========================
+   VERIFY FINGERPRINT
+========================= */
+
+/* =========================
+   AUTO VERIFY
+========================= */
+
+let scanning = false;
+
+function startAutoScan(){
+
+    if(scanning) return;
+
+    scanning = true;
+
+    const interval = setInterval(() => {
+
+        if(
+            document
+            .getElementById("scannerSection")
+            .classList.contains("hidden")
+        ){
+            clearInterval(interval);
+            scanning = false;
+            return;
+        }
+
+        const canvas =
+            document.createElement("canvas");
+
+        const ctx =
+            canvas.getContext("2d");
+
+        canvas.width = 300;
+        canvas.height = 300;
+
+        const sx =
+            video.videoWidth / 2 - 150;
+
+        const sy =
+            video.videoHeight / 2 - 150;
+
+        ctx.drawImage(
+
+            video,
+
+            sx,
+            sy,
+
+            300,
+            300,
+
+            0,
+            0,
+
+            300,
+            300
+        );
+
+        canvas.toBlob(blob => {
+
+            const formData =
+                new FormData();
+
+            formData.append(
+                "file",
+                blob,
+                "capture.png"
+            );
+
+            formData.append(
+                "username",
+                username.value
+            );
+
+            fetch("/verify", {
+
+                method: "POST",
+
+                body: formData
+
+            })
+            .then(res => res.json())
+
+            .then(data => {
+
+                if(data.result === "MATCHED"){
+
+                    fingerStatus.className =
+                        "password-status valid";
+
+                    fingerStatus.innerHTML =
+                        "✓ Fingerprint verified";
+
+                    verifiedField.value = "true";
+
+                    /* hide scanner */
+
+                    document
+                        .getElementById("scannerSection")
+                        .classList.add("hidden");
+
+                    clearInterval(interval);
+
+                    scanning = false;
+                }
+
+                else{
+
+                    fingerStatus.className =
+                        "password-status invalid";
+
+                    fingerStatus.innerHTML =
+                        "✕ Fingerprint not matched";
+                }
+
+            });
+
+        });
+
+    }, 1500);
+
+}
+
+
+/* =========================
+   FORM VALIDATION
+========================= */
+
+form.addEventListener("submit", (e) => {
+
+    /* reset */
+
+    userWarning.classList.add("hidden");
+
+    passWarning.classList.add("hidden");
+
+    username.classList.remove("input-error");
+
+    password.classList.remove("input-error");
+
+
+    /* USERNAME */
+
+    if(username.value.trim() === ""){
+
+        e.preventDefault();
+
+        username.classList.add("input-error");
+
+        userWarning.innerHTML =
+            "* Enter username";
+
+        userWarning.classList.remove("hidden");
+
+        username.focus();
+
+        return;
+    }
+
+
+    /* PASSWORD */
+
+    if(password.value.trim() === ""){
+
+        e.preventDefault();
+
+        password.classList.add("input-error");
+
+        passWarning.innerHTML =
+            "* Enter password";
+
+        passWarning.classList.remove("hidden");
+
+        password.focus();
+
+        return;
+    }
+
+
+    /* FINGERPRINT */
+
+    if(verifiedField.value !== "true"){
+
+        e.preventDefault();
+
+        fingerStatus.className =
+            "password-status invalid";
+
+        fingerStatus.innerHTML =
+            "✕ Verify fingerprint first";
+
+        return;
+    }
+
+});
+
+</script>
+
+</body>
+</html>

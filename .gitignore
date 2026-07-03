@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual Environment
+venv/
+env/
+
+# macOS
+.DS_Store
+
+# Flask
+instance/
+
+# VS Code
+.vscode/
+
+# Environment variables
+.env
